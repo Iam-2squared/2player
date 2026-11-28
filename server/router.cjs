@@ -384,7 +384,7 @@ function createHandler(overrides = {}) {
         const action=url.pathname.split('/').at(-1),body=await readJson(req,2048);
         exact(body,action==='trade'?['requestId','side','quantity']:[]);
         if(action==='trade'&&(!uuid(body.requestId)||!['buy','sell'].includes(body.side)||!integer(body.quantity,1,1000000)))throw invalid();
-        return sendJson(res,200,await kabuRpc(action,{...actor,...body},config));
+        return sendJson(res,200,{...await kabuRpc(action,{...actor,...body},config),you:member.id});
       }
       if(url.pathname.startsWith('/api/trace/')){
         if(url.search)throw invalid();const action=url.pathname.split('/').at(-1),body=await readJson(req,32768);

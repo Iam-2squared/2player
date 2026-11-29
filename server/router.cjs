@@ -301,6 +301,14 @@ function createHandler(overrides = {}) {
       if (url.pathname === '/api/session' && !auth.sessionToken(req, config)) return sendJson(res, 200, {ok: true, user: null, wallet: null});
       if (url.pathname === '/api/login') {
         const body = await readJson(req);
+        if (Object.hasOwn(body,'adminGrant')) {
+          exact(body,['adminGrant']);
+          if(typeof body.adminGrant!=='string'||!identity.TOKEN.test(body.adminGrant))throw invalid();
+          const result=await auth.callIdentity('login',{adminGrant:body.adminGrant},config);
+          const wallet=await rpc('wallet',{memberId:result.member.id,name:result.member.name},config);
+          auth.setSession(res,result.token,result.expiresAt,config);
+          return sendJson(res,200,{...publicDTO(wallet),user:result.member});
+        }
         exact(body, ['attendanceNo', 'pin']);
         const attendanceNo = typeof body.attendanceNo === 'string' && /^\d{1,2}$/.test(body.attendanceNo) ? Number(body.attendanceNo) : body.attendanceNo;
         if ((!integer(attendanceNo, 1, 40) && attendanceNo !== 99) || typeof body.pin !== 'string' || !/^\d{4}$/.test(body.pin)) throw invalid();

@@ -361,7 +361,7 @@
         S.lobbyApplied = sequence;
         applyData(data);
         markConnected();
-        if (!S.match && !S.watch){void refreshRanking();void refreshLiveGames();}
+        if (!S.match && !S.watch && soccerSelected()){void refreshRanking();void refreshLiveGames();}
       } catch (error) {
         if (generation !== S.lobbyGeneration || sequence < S.lobbyApplied) return;
         handlePollError(error, epoch);
@@ -373,7 +373,7 @@
   }
 
   async function refreshRanking(force = false) {
-    if (!S.user || document.hidden || (!force && S.rankingAt && Date.now() - S.rankingAt < 20000)) return;
+    if (!S.user || document.hidden || (!force && S.rankingAt && Date.now() - S.rankingAt < 60000)) return;
     if (S.rankingTask) return S.rankingTask;
     const epoch = S.epoch;
     const task = (async () => {
@@ -452,7 +452,7 @@
   }
   async function refreshLiveGames(force=false) {
     if(!S.user||S.watch||S.match||document.hidden||
-      (!force&&S.liveGamesAt&&Date.now()-S.liveGamesAt<8000)||S.liveGamesTask)return;
+      (!force&&S.liveGamesAt&&Date.now()-S.liveGamesAt<20000)||S.liveGamesTask)return;
     const epoch=S.epoch;
     const task=(async()=>{
       try{
@@ -555,7 +555,7 @@
     }
   }
 
-  function schedulePoll(delay = 1800) {
+  function schedulePoll(delay = (!soccerSelected()&&!S.match&&!S.watch?60000:1800)) {
     clearTimeout(S.poll);
     if (!S.user || document.hidden) return;
     S.poll = setTimeout(async () => {
@@ -565,13 +565,13 @@
         else if(S.match && !isEnded(S.match))await refreshMatch();
         else if(!S.match)await refreshLobby();
       }
-      if(epoch===S.epoch)schedulePoll(S.watch?2000:S.match?1800:2500);
+      if(epoch===S.epoch)schedulePoll(S.watch?2000:S.match?(isEnded(S.match)?30000:1800):soccerSelected()?4000:60000);
     }, delay);
   }
 
   function scheduleHeartbeat(delay = 20000) {
     clearTimeout(S.heartbeat);
-    if (!S.user || document.hidden) return;
+    if (!S.user || document.hidden || (!soccerSelected()&&!S.match&&!S.watch)) return;
     const epoch = S.epoch;
     S.heartbeat = setTimeout(async () => {
       if (!S.watch&&!S.heartbeatTask) {
@@ -1093,7 +1093,7 @@
     // Retired setup operations never held funds. Restore the authoritative
     // match instead of replaying obsolete room or formation choices.
     if (['rooms', 'rooms/join', 'formation'].includes(S.pending?.path)) clearPending();
-    await refreshLobby({ heartbeat: true });
+    await refreshLobby({ heartbeat: soccerSelected() || !!active });
     if (epoch !== S.epoch) return;
     if (!S.match && typeof active === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(active)) {
       await refreshMatch({ matchId: active, initial: true });

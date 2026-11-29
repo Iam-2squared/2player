@@ -3,7 +3,27 @@ async function api(action,body={}){const r=await fetch('/api/kabu/'+action,{meth
 function chart(){const c=data.candles,marks=data.trades,key=JSON.stringify([c,marks]);if(key===chartKey)return;chartKey=key;const holder=$('chart-scroll'),nearEnd=holder.scrollWidth-holder.scrollLeft-holder.clientWidth<50;const root=$('chart'),W=1120,H=340,left=20,right=72,top=22,bottom=42,pw=W-left-right,ph=H-top-bottom,step=pw/c.length;const min=Math.min(...c.map(v=>v.low),...marks.map(v=>v.price)),max=Math.max(...c.map(v=>v.high),...marks.map(v=>v.price)),spread=Math.max(200,max-min);const lo=Math.max(0,Math.floor((min-spread*.13)/100)*100),hi=Math.ceil((max+spread*.13)/100)*100,y=v=>top+(hi-v)/(hi-lo)*ph,x=i=>left+(i+.5)*step;root.replaceChildren();
 for(let j=0;j<=4;j++){const v=lo+(hi-lo)*j/4,yy=y(v);root.append(svg('path',{d:'M'+left+' '+yy+'H'+(W-right),class:'grid'}),svg('text',{x:W-right+8,y:yy+4,class:'axis-label'},fmt(Math.round(v))));}
 for(let i=0;i<c.length;i++){const q=c[i],xx=x(i),cls=q.close>=q.open?'up':'down';root.append(svg('line',{x1:xx,y1:y(q.high),x2:xx,y2:y(q.low),class:cls,'stroke-width':1.4}),svg('rect',{x:xx-step*.29,y:Math.min(y(q.open),y(q.close)),width:step*.58,height:Math.max(2,Math.abs(y(q.open)-y(q.close))),class:cls,rx:1}));if(i%6===0||i===c.length-1)root.append(svg('text',{x:xx,y:H-14,class:'axis-label','text-anchor':'middle'},hh(q.at)));}
-const occupied=[];for(const t of marks){const i=Math.floor((t.at-c[0].at)/600000);if(i<0||i>=c.length)continue;const xx=x(i),yy=y(t.price),label=(t.side==='buy'?'BUY ':'SELL ')+t.name,shown=label.length>20?label.slice(0,19)+'…':label,w=Math.min(155,Math.max(58,shown.length*9+12));let bx=Math.max(3,Math.min(W-right-w,xx-w/2)),by=Math.max(2,yy-28);for(let j=0;j<7;j++){if(!occupied.some(a=>Math.abs(a[1]-by)<18&&bx<a[0]+a[2]&&bx+w>a[0]))break;by=by>top+22?by-19:Math.min(H-bottom-18,yy+14+j*18);}occupied.push([bx,by,w]);const g=svg('g',{class:'marker '+t.side,tabindex:0,role:'button','aria-label':label+' '+fmt(t.price)+'轟'});g.append(svg('line',{x1:xx,y1:yy,x2:bx+w/2,y2:by+9}),svg('circle',{cx:xx,cy:yy,r:4,fill:t.side==='buy'?'#73d7b2':'#f18b90'}),svg('rect',{x:bx,y:by,width:w,height:17,rx:4}),svg('text',{x:bx+6,y:by+12},shown));const show=()=>text('marker-info',hh(t.at)+' '+label+' · '+fmt(t.quantity)+'株 @ '+fmt(t.price)+'轟');g.addEventListener('click',show);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});g.append(svg('title',{},label+' '+fmt(t.quantity)+'株 @ '+fmt(t.price)+'轟'));root.append(g);}
+// Keep execution dots at the original candle/price; move only labels.
+const occupied=[],clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+for(const t of marks.slice().reverse()){
+ const i=Math.floor((t.at-c[0].at)/600000);if(i<0||i>=c.length)continue;
+ const xx=x(i),yy=y(t.price),label=(t.side==='buy'?'BUY ':'SELL ')+t.name,shown=label.length>20?label.slice(0,19)+'…':label,w=Math.min(155,Math.max(58,shown.length*9+12)),h=17;
+ const minX=3,maxX=W-right-w,minY=3,maxY=H-bottom-h,center=clamp(xx-w/2,minX,maxX);
+ const xs=[...new Set([center,...[24,48,72,96,120,150,180].flatMap(d=>[clamp(center-d,minX,maxX),clamp(center+d,minX,maxX)])])];
+ const ys=[...new Set(Array.from({length:12},(_,j)=>[clamp(yy-h-26-j*28,minY,maxY),clamp(yy+26+j*28,minY,maxY)]).flat())];
+ let best=null;
+ for(const bx of xs)for(const by of ys){
+  if(occupied.some(a=>bx<a[0]+a[2]+10&&bx+w+10>a[0]&&by<a[1]+h+12&&by+h+12>a[1]))continue;
+  const nearX=clamp(xx,bx,bx+w),nearY=clamp(yy,by,by+h);
+  if(Math.hypot(xx-nearX,yy-nearY)<21)continue;
+  const cost=Math.abs(bx-center)*1.5+Math.abs(by+h/2-yy);
+  if(!best||cost<best.cost)best={bx,by,cost};
+ }
+ const g=svg('g',{class:'marker '+t.side,tabindex:0,role:'button','aria-label':label+' '+fmt(t.price)+'轟'});
+ if(best){const {bx,by}=best;occupied.push([bx,by,w]);g.append(svg('line',{x1:xx,y1:yy,x2:clamp(xx,bx+4,bx+w-4),y2:yy<by?by:by+h}),svg('rect',{x:bx,y:by,width:w,height:h,rx:4}),svg('text',{x:bx+6,y:by+12},shown));}
+ g.append(svg('circle',{cx:xx,cy:yy,r:4,fill:t.side==='buy'?'#73d7b2':'#f18b90'}));
+ const show=()=>text('marker-info',hh(t.at)+' '+label+' · '+fmt(t.quantity)+'株 @ '+fmt(t.price)+'轟');g.addEventListener('click',show);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});g.append(svg('title',{},label+' '+fmt(t.quantity)+'株 @ '+fmt(t.price)+'轟'));root.append(g);
+}
 if(first||nearEnd){holder.scrollLeft=holder.scrollWidth;first=false;}}
 function rows(){const l=$('ranking');l.replaceChildren();for(const r of data.ranking){const li=document.createElement('li');if(r.isYou)li.className='self';for(const [i,v] of [r.rank,r.name+(r.isYou?'（自分）':''),signed(r.profit)].entries()){const s=document.createElement('span');s.textContent=v;if(i===2)s.className=r.profit>0?'positive':r.profit<0?'negative':'';li.append(s);}l.append(li);}if(!data.ranking.length){const p=document.createElement('p');p.className='muted';p.textContent='まだ売買記録がありません。';l.append(p);}const ts=$('trades');ts.replaceChildren();for(const t of data.trades.slice(-25).reverse()){const row=document.createElement('div');row.className='trade-row';const side=document.createElement('strong');side.textContent=t.side.toUpperCase();side.className=t.side==='buy'?'buy-color':'sell-color';const name=document.createElement('span');name.textContent=t.name+' · '+hh(t.at);const p=document.createElement('span');p.textContent=fmt(t.quantity)+'株 @ '+fmt(t.price);row.append(side,name,p);ts.append(row);}}
 function qty(){const n=Number($('quantity').value);return Number.isInteger(n)&&n>=1&&n<=1000000?n:null;}

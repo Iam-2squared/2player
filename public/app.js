@@ -361,7 +361,7 @@
         S.lobbyApplied = sequence;
         applyData(data);
         markConnected();
-        if (!S.match && !S.watch){void refreshRanking();void refreshLiveGames();}
+        if (!S.match && !S.watch && soccerSelected()){void refreshRanking();void refreshLiveGames();}
       } catch (error) {
         if (generation !== S.lobbyGeneration || sequence < S.lobbyApplied) return;
         handlePollError(error, epoch);
@@ -373,7 +373,7 @@
   }
 
   async function refreshRanking(force = false) {
-    if (!S.user || document.hidden || (!force && S.rankingAt && Date.now() - S.rankingAt < 20000)) return;
+    if (!S.user || document.hidden || (!force && S.rankingAt && Date.now() - S.rankingAt < 60000)) return;
     if (S.rankingTask) return S.rankingTask;
     const epoch = S.epoch;
     const task = (async () => {
@@ -452,7 +452,7 @@
   }
   async function refreshLiveGames(force=false) {
     if(!S.user||S.watch||S.match||document.hidden||
-      (!force&&S.liveGamesAt&&Date.now()-S.liveGamesAt<8000)||S.liveGamesTask)return;
+      (!force&&S.liveGamesAt&&Date.now()-S.liveGamesAt<20000)||S.liveGamesTask)return;
     const epoch=S.epoch;
     const task=(async()=>{
       try{
@@ -565,7 +565,7 @@
         else if(S.match && !isEnded(S.match))await refreshMatch();
         else if(!S.match)await refreshLobby();
       }
-      if(epoch===S.epoch)schedulePoll(S.watch?2000:S.match?1800:2500);
+      if(epoch===S.epoch)schedulePoll(S.watch?3000:S.match?1800:soccerSelected()?4000:30000);
     }, delay);
   }
 

@@ -125,7 +125,7 @@ test('all eight built-in text labels are displayed at the center of the court',(
  }
  assert(app.includes('STAMPS.length'));
  assert(css.includes('top:54%'));
- assert(app.includes("S.watch?2000:S.match?1800:2500"));
+ assert(app.includes("S.watch?2000:S.match?(isEnded(S.match)?30000:1800):soccerSelected()?4000:60000"));
  assert(app.includes('await refreshSpectate()'));
  assert(app.includes('function processSocial'));
  assert(app.includes('function showStamp'));

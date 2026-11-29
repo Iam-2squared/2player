@@ -1106,6 +1106,11 @@
   }
 
   $('login-form').addEventListener('submit', login);
+  const adminLink=document.createElement('a');
+  adminLink.className='button full';
+  adminLink.href='https://kgs01-git-codex-kgs01-shared-release-iam-2squareds-projects.vercel.app/api/admin/game-login';
+  adminLink.textContent='管理者ログイン';
+  $('login-form').append(adminLink);
   $('pin').addEventListener('input', () => { $('pin').value = $('pin').value.replace(/[^0-9]/g, '').slice(0, 4); });
   for (const number of [...Array.from({ length: 40 }, (_, i) => i + 1), 99]) {
     const option = document.createElement('option'); option.value = number; option.textContent = `${number} 番`; $('attendance').append(option);
@@ -1223,7 +1228,10 @@
   render();
   (async () => {
     try {
-      const data = await request('session');
+      const fragment=new URLSearchParams(location.hash.slice(1));
+      const grant=fragment.get('adminGrant');
+      if(grant!==null)history.replaceState(null,'',location.pathname+location.search);
+      const data = grant!==null ? await request('login',{method:'POST',body:{adminGrant:grant}}) : await request('session');
       setSession(data.user, data.wallet);
       S.booting = false;
       render();

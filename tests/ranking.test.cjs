@@ -66,16 +66,11 @@ test('lobby presents no stake controls before a verified opponent exists',()=>{
  const hub=html.split('<section id="hub-view"')[1].split('<section id="lobby-view"')[0];
  assert(hub.includes('id="soccer-button"')&&hub.includes('href="/?game=2player"'));
  assert(hub.includes('id="solo-button"')&&hub.includes('href="/solo.html"'));
- assert(hub.includes('id="rocket-button"')&&hub.includes('href="/rocket.html"'));
  assert(hub.includes('id="sky-button"')&&hub.includes('href="/sky.html"'));
- assert(hub.indexOf('id="rocket-button"')<hub.indexOf('id="sky-button"'));
- assert(hub.includes('id="war-button"')&&hub.includes('href="/war.html"'));
  assert(hub.includes('id="color-button"')&&hub.includes('href="/color.html"'));
- assert(hub.indexOf('id="war-button"')<hub.indexOf('id="color-button"'));
- assert(hub.includes('id="rooftop-button"')&&hub.includes('href="/rooftop.html"'));
- assert(hub.includes('id="trace-button"')&&hub.includes('href="/trace.html"'));
- assert(hub.includes('id="submarine-button"')&&hub.includes('href="/submarine.html"'));
- assert(hub.includes('id="kabu-button"')&&hub.includes('href="/kabu.html"'));
+ for(const retired of ['rocket','war','rooftop','trace','submarine','kabu']){
+   assert(!hub.includes('id="'+retired+'-button"')&&!hub.includes('href="/'+retired+'.html"'));
+ }
  assert(hub.indexOf('id="soccer-button"')<hub.indexOf('id="solo-button"'));
  assert(!hub.includes('online-users')&&!hub.includes('ranking-users'));
  assert(lobby.includes('aria-label="サッカーランキング">'));

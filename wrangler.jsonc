@@ -26,5 +26,8 @@
     "TWO_PLAYER_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mOwVuM0AFlUyABvH7EB21g_OcOsB3fA"
   },
   "workers_dev": true,
-  "preview_urls": false
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  }
 }

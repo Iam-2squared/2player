@@ -18,7 +18,11 @@
     "command": "node cloudflare-build.cjs"
   },
   "vars": {
-    "NODE_ENV": "production"
+    "NODE_ENV": "production",
+    "KGS_IDENTITY_URL": "https://kgs01.yosuke-gw.workers.dev",
+    "TWO_PLAYER_ALLOWED_ORIGINS": "https://kgs-2player.yosuke-gw.workers.dev",
+    "TWO_PLAYER_SUPABASE_URL": "https://wnamppudojisoshepavu.supabase.co",
+    "TWO_PLAYER_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mOwVuM0AFlUyABvH7EB21g_OcOsB3fA"
   },
   "workers_dev": true,
   "preview_urls": false

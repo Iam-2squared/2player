@@ -1059,7 +1059,7 @@
     if (S.busy) return;
     const attendanceNo = Number($('attendance').value);
     const pin = $('pin').value;
-    if (!/^\d{4}$/.test(pin) || !([99, ...Array.from({ length: 40 }, (_, i) => i + 1)].includes(attendanceNo))) return;
+    if (!/^\d{4}$/.test(pin) || !((Number.isInteger(attendanceNo)&&attendanceNo>=1&&attendanceNo<=($('cohortCode').value==='202612'?42:40))||($('cohortCode').value==='202511'&&attendanceNo===99))) return;
     S.busy = 'login';
     $('login-submit').disabled = true;
     text('login-submit', '…');
@@ -1112,7 +1112,7 @@
   adminLink.textContent='管理者ログイン';
   $('login-form').append(adminLink);
   $('pin').addEventListener('input', () => { $('pin').value = $('pin').value.replace(/[^0-9]/g, '').slice(0, 4); });
-  for (const number of [...Array.from({ length: 40 }, (_, i) => i + 1), 99]) {
+  for (const number of [...Array.from({ length: 42 }, (_, i) => i + 1), 99]) {
     const option = document.createElement('option'); option.value = number; option.textContent = `${number} 番`; $('attendance').append(option);
   }
   $('logout-button').addEventListener('click', async () => {

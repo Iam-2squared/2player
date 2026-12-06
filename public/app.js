@@ -1066,7 +1066,7 @@
     show('login-error', false);
     const epoch = S.epoch;
     try {
-      const data = await request('login', { method: 'POST', body: { attendanceNo, pin }, epoch });
+      const data = await request('login', { method: 'POST', body: { attendanceNo, pin, cohortCode: $('cohortCode').value }, epoch });
       if (epoch !== S.epoch) return;
       setSession(data.user, data.wallet);
       S.booting = false;

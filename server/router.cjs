@@ -309,10 +309,11 @@ function createHandler(overrides = {}) {
           auth.setSession(res,result.token,result.expiresAt,config);
           return sendJson(res,200,{...publicDTO(wallet),user:result.member});
         }
-        exact(body, ['attendanceNo', 'pin']);
+        exact(body, Object.hasOwn(body,'cohortCode')?['attendanceNo','pin','cohortCode']:['attendanceNo','pin']);
+        if(Object.hasOwn(body,'cohortCode')&&!['202511','202612'].includes(body.cohortCode))throw invalid();
         const attendanceNo = typeof body.attendanceNo === 'string' && /^\d{1,2}$/.test(body.attendanceNo) ? Number(body.attendanceNo) : body.attendanceNo;
         if ((!integer(attendanceNo, 1, 40) && attendanceNo !== 99) || typeof body.pin !== 'string' || !/^\d{4}$/.test(body.pin)) throw invalid();
-        const result = await auth.callIdentity('login', {attendanceNumber: attendanceNo, accountPin: body.pin, attemptId: auth.attemptIdentity(req, res, config)}, config);
+        const result = await auth.callIdentity('login', {attendanceNumber: attendanceNo, accountPin: body.pin, attemptId: auth.attemptIdentity(req, res, config),...(body.cohortCode?{cohortCode:body.cohortCode}:{})}, config);
         auth.setSession(res, result.token, result.expiresAt, config);
         const wallet = await rpc('wallet', {memberId: result.member.id, name: result.member.name}, config);
         return sendJson(res, 200, {...publicDTO(wallet), user: result.member});

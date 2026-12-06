@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#142a39">
-  <title>KUSO Game | KGS 11th</title>
+  <title>KUSO Game | KGS</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 <script src="/zoom-lock.js" defer></script></head>
 <body>
   <header class="site-header">
     <a class="brand" href="/" aria-label="KUSO Game ホーム"><span>KUSO Game<span class="brand-dot">.</span></span></a>
-    <a class="back-link" href="https://kgs01-git-codex-kgs01-shared-release-iam-2squareds-projects.vercel.app">KGS 11th ↗</a>
+    <a class="back-link" href="https://kgs01-git-codex-kgs01-shared-release-iam-2squareds-projects.vercel.app">KGS ↗</a>
     <div class="account" id="account" hidden><span id="account-name"></span><strong><span id="wallet-balance">0</span> <small>轟</small></strong><button class="icon-button" id="logout-button" type="button" aria-label="ログアウト" title="ログアウト">↪</button></div>
   </header>
   <main id="main">
@@ -19,7 +19,7 @@
     <div class="retry-notice" id="retry-notice" role="alert" hidden><span>通信を確認できませんでした</span><button class="button small" id="retry-action" type="button">再確認</button></div>
     <section class="boot-view" id="boot-view" aria-label="読み込み中"><span class="loader" aria-hidden="true"></span></section>
     <section class="login-view" id="login-view" hidden>
-      <form class="panel login-card" id="login-form"><div class="login-fields"><label for="attendance">出席番号<select id="attendance" name="attendanceNo" autocomplete="username" required><option value="">選択</option></select></label><label for="pin">PIN<input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" placeholder="••••" required></label></div><p class="field-error" id="login-error" role="alert" hidden></p><button class="button primary full" id="login-submit" type="submit">ログイン</button></form>
+      <form class="panel login-card" id="login-form"><div class="login-fields"><label for="cohortCode">入学年・期生<select id="cohortCode" name="cohortCode" required><option value="202511">2025年度入学・11期生</option><option value="202612">2026年度入学・12期生</option></select></label><label for="attendance">出席番号<select id="attendance" name="attendanceNo" autocomplete="username" required><option value="">選択</option></select></label><label for="pin">PIN<input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" placeholder="••••" required></label></div><p class="field-error" id="login-error" role="alert" hidden></p><button class="button primary full" id="login-submit" type="submit">ログイン</button></form>
     </section>
     <section id="hub-view" class="hub-view" hidden aria-label="ゲーム一覧">
       <div class="game-grid">

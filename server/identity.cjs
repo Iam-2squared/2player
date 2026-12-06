@@ -39,7 +39,7 @@ function setSession(res, token, expiresAt, config = getConfig()) {
   if (!TOKEN.test(token || '') || !Number.isFinite(seconds) || seconds <= 0 || seconds > 7 * 86400 + 60) throw unavailable();
   writeCookie(res, config.sessionCookie, token, Math.min(seconds, 7 * 86400), config);
 }
-function unavailable() { return new HttpError(503, 'KGS 11thのアカウント連携に接続できませんでした。時間をおいて再試行してください。', 'IDENTITY_UNAVAILABLE'); }
+function unavailable() { return new HttpError(503, 'KGSのアカウント連携に接続できませんでした。時間をおいて再試行してください。', 'IDENTITY_UNAVAILABLE'); }
 function parseIdentity(result, requireToken) {
   const member = result?.member, expires = Date.parse(result?.expiresAt);
   if (!member || !UUID.test(member.id || '') || typeof member.name !== 'string' || !member.name.trim() || member.name.length > 20 ||
